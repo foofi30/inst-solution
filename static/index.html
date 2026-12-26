@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>INST SOLUTION — Industrial AI Assistant for Instrumentation &amp; Automation</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23d96b14'/%3E%3Ccircle cx='16' cy='16' r='7' fill='none' stroke='%23fff' stroke-width='2.4'/%3E%3Cpath d='M16 9V5M16 27v-4M23 16h4M5 16h4' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='16' r='2.4' fill='%23fff'/%3E%3C/svg%3E" />
+  <meta name="description" content="INST SOLUTION V1 — المساعد الصناعي الذكي للأجهزة الدقيقة والأتمتة (العربية والفرنسية) | مجاني للجميع مع أولوية لموظفي Sonatrach." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="24" height="24" fill="none">
+            <rect x="3" y="3" width="26" height="26" rx="6" stroke="currentColor" stroke-width="2"/>
+            <circle cx="16" cy="16" r="6" stroke="currentColor" stroke-width="2"/>
+            <path d="M16 10V6M16 26v-4M22 16h4M6 16h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="16" cy="16" r="2" fill="currentColor"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-name">INST SOLUTION</div>
+          <div class="brand-sub" data-i18n="brandSub">V1 · Rust Engine</div>
+        </div>
+      </div>
+
+      <nav class="nav-list" aria-label="Main navigation">
+        <button class="nav-item active" data-view="dashboard" id="nav-dashboard">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span data-i18n="navDashboard">المهارات (11)</span>
+        </button>
+        <button class="nav-item" data-view="calc" id="nav-calc">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="2" width="16" height="20" rx="2"/><rect x="8" y="6" width="8" height="4" rx="1"/><path d="M8 14h2M14 14h2M8 18h2M14 18h2" stroke-linecap="round"/></svg>
+          <span data-i18n="navCalc">حاسبة القياسات</span>
+        </button>
+        <button class="nav-item" data-view="calibration" id="nav-calibration">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12l2 2 4-4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span data-i18n="navCalibration">بطاقة المعايرة</span>
+        </button>
+        <button class="nav-item" data-view="reports" id="nav-reports">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5" stroke-linecap="round"/></svg>
+          <span data-i18n="navReports">التقارير التقنية</span>
+        </button>
+        <button class="nav-item" data-view="viewer3d" id="nav-viewer3d">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2L3 7v10l9 5 9-5V7l-9-5z"/><path d="M3 7l9 5 9-5M12 22V12"/></svg>
+          <span data-i18n="navViewer3d">العارض ثلاثي الأبعاد</span>
+        </button>
+        <button class="nav-item" data-view="assistant" id="nav-assistant">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5" stroke-linecap="round"/></svg>
+          <span data-i18n="navAssistant">المساعد الصناعي</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="audience-note">
+          <strong data-i18n="audienceTitle">مجاني للجميع</strong>
+          <span data-i18n="audienceSub">أولوية لموظفي Sonatrach</span>
+        </div>
+        <div class="server-pill" id="server-status">
+          <span class="status-dot"></span>
+          <span id="server-status-text">Rust · Connected</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-wrap">
+      <header class="topbar">
+        <button class="icon-btn mobile-only" id="menu-toggle" aria-label="Menu">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18" stroke-linecap="round"/></svg>
+        </button>
+        <div class="topbar-title-group">
+          <h1 id="page-title" data-i18n="dashTitle">لوحة مهارات الأجهزة الدقيقة والأتمتة</h1>
+          <p id="page-subtitle" data-i18n="dashSubtitle">11 مهارة متخصصة محمّلة مباشرة من المستودع لدعم التشغيل والصيانة والهندسة</p>
+        </div>
+        <div class="topbar-actions">
+          <button class="lang-toggle" id="lang-toggle" type="button" title="Switch language">
+            <span id="lang-label">FR</span>
+          </button>
+          <button class="icon-btn" id="theme-toggle" type="button" title="Toggle theme" aria-label="Toggle theme">
+            <svg id="theme-icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" stroke-linecap="round"/></svg>
+            <svg id="theme-icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" hidden><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- VIEW 1: SKILLS DASHBOARD -->
+        <section class="view active" id="view-dashboard">
+          <div class="toolbar">
+            <div class="search-box">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5" stroke-linecap="round"/></svg>
+              <input type="search" id="skill-search" data-i18n-placeholder="searchSkills" placeholder="ابحث عن مهارة أو رمز (مثال: 4-20, SAP, P&amp;ID)..." />
+            </div>
+            <div class="filter-tabs" id="skill-filters">
+              <button class="filter-tab active" data-cat="all" data-i18n="catAll">الكل</button>
+              <button class="filter-tab" data-cat="field" data-i18n="catField">الميدان والمعايرة</button>
+              <button class="filter-tab" data-cat="automation" data-i18n="catAutomation">الأتمتة</button>
+              <button class="filter-tab" data-cat="maintenance" data-i18n="catMaintenance">الصيانة وSAP</button>
+              <button class="filter-tab" data-cat="engineering" data-i18n="catEngineering">الهندسة والوثائق</button>
+              <button class="filter-tab" data-cat="viz3d" data-i18n="catViz3d">الـ 3D</button>
+            </div>
+          </div>
+
+          <div class="kpi-strip">
+            <div class="kpi-box">
+              <span class="kpi-label" data-i18n="kpiSkills">المهارات المحمّلة</span>
+              <span class="kpi-value mono" id="kpi-skills-count">11</span>
+            </div>
+            <div class="kpi-box">
+              <span class="kpi-label" data-i18n="kpiEngine">المحرك</span>
+              <span class="kpi-value mono">Rust / Axum</span>
+            </div>
+            <div class="kpi-box">
+              <span class="kpi-label" data-i18n="kpiLangs">اللغات</span>
+              <span class="kpi-value" data-i18n="kpiLangsVal">العربية · Français</span>
+            </div>
+            <div class="kpi-box">
+              <span class="kpi-label" data-i18n="kpiStatus">حالة المساعد</span>
+              <span class="kpi-value status-ok" id="kpi-llm-state" data-i18n="llmLocal">موجّه محلي</span>
+            </div>
+          </div>
+
+          <div class="skills-grid" id="skills-grid"></div>
+        </section>
+
+        <!-- VIEW 2: INDUSTRIAL CALCULATIONS (Rust API) -->
+        <section class="view" id="view-calc">
+          <div class="calc-tabs" id="calc-tabs">
+            <button class="calc-tab active" data-calc="scale" data-i18n="calcScale">تحويل 4–20 mA</button>
+            <button class="calc-tab" data-calc="dp-flow" data-i18n="calcDpFlow">تدفق الضغط التفاضلي</button>
+            <button class="calc-tab" data-calc="level-dp" data-i18n="calcLevelDp">المستوى الهيدروستاتيكي</button>
+            <button class="calc-tab" data-calc="pt100" data-i18n="calcPt100">مقاومة Pt100</button>
+            <button class="calc-tab" data-calc="loop-r" data-i18n="calcLoopR">مقاومة الحلقة</button>
+            <button class="calc-tab" data-calc="error" data-i18n="calcError">خطأ المعايرة (% Span)</button>
+            <button class="calc-tab" data-calc="reliability" data-i18n="calcReliability">MTBF / MTTR</button>
+          </div>
+
+          <div class="panel calc-panel">
+            <!-- 4-20 mA -->
+            <div class="calc-pane active" id="pane-scale">
+              <div class="pane-grid">
+                <form class="calc-form" id="form-scale">
+                  <h2 data-i18n="calcScaleTitle">تحويل خطّي لإشارة 4–20 mA</h2>
+                  <div class="field-row">
+                    <label><span data-i18n="lblLrv">الحد الأدنى (LRV)</span><input type="number" step="any" name="lrv" value="0" required /></label>
+                    <label><span data-i18n="lblUrv">الحد الأعلى (URV)</span><input type="number" step="any" name="urv" value="100" required /></label>
+                  </div>
+                  <div class="field-row">
+                    <label>
+                      <span data-i18n="lblDir">اتجاه التحويل</span>
+                      <select name="dir" id="scale-dir">
+                        <option value="ma_to_pv" data-i18n="optMaToPv">mA → القيمة الفيزيائية (PV)</option>
+                        <option value="pv_to_ma" data-i18n="optPvToMa">PV → التيار (mA)</option>
+                      </select>
+                    </label>
+                    <label><span id="scale-input-label" data-i18n="lblMaVal">الإشارة (mA)</span><input type="number" step="any" name="val" value="12" required /></label>
+                  </div>
+                  <button type="submit" class="btn btn-primary" data-i18n="btnCalculate">احسب عبر Rust</button>
+                </form>
+                <div class="calc-result" id="res-scale"></div>
+              </div>
+              <div class="signal-bar-wrap">
+                <div class="signal-bar-labels mono"><span>4 mA (0%)</span><span>8 mA</span><span>12 mA (50%)</span><span>16 mA</span><span>20 mA (100%)</span></div>
+                <div class="signal-bar"><div class="signal-bar-fill" id="scale-bar-fill" style="width:50%"></div></div>
+              </div>
+            </div>
+
+            <!-- DP Flow -->
+            <div class="calc-pane" id="pane-dp-flow">
+              <div class="pane-grid">
+                <form class="calc-form" id="form-dp-flow">
+                  <h2 data-i18n="calcDpFlowTitle">حساب التدفق من الضغط التفاضلي (الجذر التربيعي)</h2>
+                  <div class="field-row">
+                    <label><span data-i18n="lblQmax">أقصى تدفق (Q_max)</span><input type="number" step="any" name="q_max" value="500" required /></label>
+                    <label><span data-i18n="lblDpMax">أقصى فرق ضغط (DP_max)</span><input type="number" step="any" name="dp_max" value="100" required /></label>
+                  </div>
+                  <label><span data-i18n="lblDp">فرق الضغط المقاس (DP)</span><input type="number" step="any" name="dp" value="25" required /></label>
+                  <button type="submit" class="btn btn-primary" data-i18n="btnCalculate">احسب عبر Rust</button>
+                </form>
+                <div class="calc-result" id="res-dp-flow"></div>
+              </div>
+            </div>
+
+            <!-- Hydrostatic Level -->
+            <div class="calc-pane" id="pane-level-dp">
+              <div class="pane-grid">
+                <form class="calc-form" id="form-level-dp">
+                  <h2 data-i18n="calcLevelTitle">المستوى الهيدروستاتيكي (ΔP = ρ·g·h)</h2>
+                  <div class="field-row">
+                    <label><span data-i18n="lblDpMbar">الضغط التفاضلي (mbar)</span><input type="number" step="any" name="dp_mbar" value="196.133" required /></label>
+                    <label><span data-i18n="lblDensity">الكثافة ρ (kg/m³)</span><input type="number" step="any" name="density" value="1000" required /></label>
+                  </div>
+                  <label><span data-i18n="lblSuppression">إزاحة / Suppression (mbar)</span><input type="number" step="any" name="suppression_mbar" value="0" /></label>
+                  <button type="submit" class="btn btn-primary" data-i18n="btnCalculate">احسب عبر Rust</button>
+                </form>
+                <div class="calc-result" id="res-level-dp"></div>
+              </div>
+            </div>
+
+            <!-- Pt100 -->
+            <div class="calc-pane" id="pane-pt100">
+              <div class="pane-grid">
+                <form class="calc-form" id="form-pt100">
+                  <h2 data-i18n="calcPt100Title">تحويل RTD Pt100 (معيار IEC 60751)</h2>
+                  <div class="field-row">
+                    <label>
+                      <span data-i18n="lblDir">اتجاه التحويل</span>
+                      <select name="direction" id="pt100-dir" dir="ltr">
+                        <option value="t_to_r">&lrm;°C → Ω&lrm;</option>
+                        <option value="r_to_t">&lrm;Ω → °C&lrm;</option>
+                      </select>
+                    </label>
+                    <label><span id="pt100-input-label" data-i18n="lblTemp">درجة الحرارة (°C)</span><input type="number" step="any" name="value" value="100" required /></label>
+                  </div>
+                  <button type="submit" class="btn btn-primary" data-i18n="btnCalculate">احسب عبر Rust</button>
+                </form>
+                <div class="calc-result" id="res-pt100"></div>
+              </div>
+            </div>
+
+            <!-- Loop Resistance -->
+            <div class="calc-pane" id="pane-loop-r">
+              <div class="pane-grid">
+                <form class="calc-form" id="form-loop-r">
+                  <h2 data-i18n="calcLoopRTitle">أقصى مقاومة لحلقة 4–20 mA</h2>
+                  <div class="field-row">
+                    <label><span data-i18n="lblVsupply">جهد التغذية (V)</span><input type="number" step="any" name="v_supply" value="24" required /></label>
+                    <label><span data-i18n="lblVmin">أقل جهد للمرسل (V)</span><input type="number" step="any" name="v_min_tx" value="12" required /></label>
+                  </div>
+                  <label><span data-i18n="lblImax">أقصى تيار (mA)</span><input type="number" step="any" name="i_max_ma" value="20" required /></label>
+                  <button type="submit" class="btn btn-primary" data-i18n="btnCalculate">احسب عبر Rust</button>
+                </form>
+                <div class="calc-result" id="res-loop-r"></div>
+              </div>
+            </div>
+
+            <!-- Calibration Error -->
+            <div class="calc-pane" id="pane-error">
+              <div class="pane-grid">
+                <form class="calc-form" id="form-error">
+                  <h2 data-i18n="calcErrorTitle">حساب خطأ المعايرة (% Span)</h2>
+                  <div class="field-row">
+                    <label>
+                      <span data-i18n="lblMode">الوحدة</span>
+                      <select name="mode">
+                        <option value="ma">mA (4–20)</option>
+                        <option value="pv">PV (LRV–URV)</option>
+                      </select>
+                    </label>
+                    <label><span data-i18n="lblTol">التسامح (%)</span><input type="number" step="any" name="tolerance_pct" value="0.5" required /></label>
+                  </div>
+                  <div class="field-row">
+                    <label><span data-i18n="lblExpected">القيمة المتوقعة</span><input type="number" step="any" name="expected" value="12" required /></label>
+                    <label><span data-i18n="lblMeasured">القيمة المقاسة</span><input type="number" step="any" name="measured" value="12.08" required /></label>
+                  </div>
+                  <div class="field-row">
+                    <label><span data-i18n="lblLrv">LRV (لوضع PV)</span><input type="number" step="any" name="lrv" value="0" /></label>
+                    <label><span data-i18n="lblUrv">URV (لوضع PV)</span><input type="number" step="any" name="urv" value="100" /></label>
+                  </div>
+                  <button type="submit" class="btn btn-primary" data-i18n="btnCalculate">احسب عبر Rust</button>
+                </form>
+                <div class="calc-result" id="res-error"></div>
+              </div>
+            </div>
+
+            <!-- Reliability -->
+            <div class="calc-pane" id="pane-reliability">
+              <div class="pane-grid">
+                <form class="calc-form" id="form-reliability">
+                  <h2 data-i18n="calcRelTitle">مؤشرات الموثوقية (MTBF / MTTR)</h2>
+                  <div class="field-row">
+                    <label><span data-i18n="lblOpHours">ساعات التشغيل</span><input type="number" step="any" name="operating_hours" value="4320" required /></label>
+                    <label><span data-i18n="lblRepHours">ساعات الإصلاح</span><input type="number" step="any" name="repair_hours" value="18" required /></label>
+                  </div>
+                  <label><span data-i18n="lblFailures">عدد الأعطال</span><input type="number" step="any" name="failures" value="3" required /></label>
+                  <button type="submit" class="btn btn-primary" data-i18n="btnCalculate">احسب عبر Rust</button>
+                </form>
+                <div class="calc-result" id="res-reliability"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: CALIBRATION SHEET -->
+        <section class="view" id="view-calibration">
+          <div class="panel print-sheet" id="calibration-sheet">
+            <div class="sheet-header">
+              <div>
+                <h2 data-i18n="calSheetTitle">بطاقة المعايرة (As-Found / As-Left)</h2>
+                <p class="muted" data-i18n="calSheetSub">اختبار من 5 نقاط قياسية (0% / 25% / 50% / 75% / 100%) مع تقييم تلقائي للتسامح</p>
+              </div>
+              <div class="btn-group no-print">
+                <button class="btn btn-secondary" id="btn-cal-fill-ok" data-i18n="btnFillAsLeft">ملء قيم قياسية سليمة</button>
+                <button class="btn btn-primary" id="btn-cal-print" data-i18n="btnPrint">طباعة / PDF</button>
+              </div>
+            </div>
+
+            <div class="meta-grid">
+              <label><span data-i18n="lblTag">Tag ID</span><input type="text" id="cal-tag" value="PT-1042" /></label>
+              <label><span data-i18n="lblUnit">الوحدة / الموقع</span><input type="text" id="cal-unit" value="Unité Séparation V-101" /></label>
+              <label><span data-i18n="lblRefEquip">جهاز المرجع (Étalon)</span><input type="text" id="cal-ref" value="Fluke 754" /></label>
+              <label><span data-i18n="lblUnitEu">الوحدة الفيزيائية</span><input type="text" id="cal-eu" value="bar" /></label>
+              <label><span>LRV</span><input type="number" step="any" id="cal-lrv" value="0" /></label>
+              <label><span>URV</span><input type="number" step="any" id="cal-urv" value="100" /></label>
+              <label><span data-i18n="lblTol">التسامح (% Span)</span><input type="number" step="any" id="cal-tol" value="0.5" /></label>
+              <label><span data-i18n="lblDate">التاريخ</span><input type="date" id="cal-date" /></label>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>%</th>
+                    <th data-i18n="thInputEu">المدخل (EU)</th>
+                    <th data-i18n="thExpectedMa">المتوقع (mA)</th>
+                    <th data-i18n="thAsFound">As-Found (mA)</th>
+                    <th data-i18n="thErrFound">الخطأ %</th>
+                    <th data-i18n="thAsLeft">As-Left (mA)</th>
+                    <th data-i18n="thErrLeft">الخطأ %</th>
+                    <th data-i18n="thStatus">الحالة</th>
+                  </tr>
+                </thead>
+                <tbody id="cal-table-body"></tbody>
+              </table>
+            </div>
+
+            <div class="cal-summary" id="cal-summary"></div>
+
+            <div class="safety-strip">
+              <label class="check-item"><input type="checkbox" id="chk-ptw" /> <span data-i18n="chkPtw">تم التحقق من تصريح العمل (PTW) ومنطقة ATEX</span></label>
+              <label class="check-item"><input type="checkbox" id="chk-loto" /> <span data-i18n="chkLoto">تم العزل الآمن وتنسيق Bypass مع غرفة التحكم</span></label>
+              <label class="check-item"><input type="checkbox" id="chk-restore" /> <span data-i18n="chkRestore">تم إرجاع الجهاز ومطابقة القراءة على DCS/SCADA</span></label>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: TECHNICAL REPORT GENERATOR -->
+        <section class="view" id="view-reports">
+          <div class="split-layout">
+            <div class="panel no-print">
+              <h2 data-i18n="repFormTitle">بيانات التقرير التقني</h2>
+              <form id="report-form" class="calc-form">
+                <div class="field-row">
+                  <label>
+                    <span data-i18n="lblRepType">نوع التقرير</span>
+                    <select id="rep-type">
+                      <option value="intervention" data-i18n="repIntervention">تقرير تدخل (Intervention)</option>
+                      <option value="calibration" data-i18n="repCalibration">تقرير معايرة (Étalonnage)</option>
+                      <option value="rca" data-i18n="repRca">تحليل سبب جذري (RCA)</option>
+                      <option value="loopcheck" data-i18n="repLoop">اختبار حلقة (Loop Check)</option>
+                      <option value="handover" data-i18n="repHandover">تسليم مناوبة (Passation)</option>
+                    </select>
+                  </label>
+                  <label>
+                    <span data-i18n="lblRepLang">لغة التقرير</span>
+                    <select id="rep-lang">
+                      <option value="ar">العربية</option>
+                      <option value="fr">Français</option>
+                      <option value="bi">ثنائي اللغة (AR / FR)</option>
+                    </select>
+                  </label>
+                </div>
+                <div class="field-row">
+                  <label><span data-i18n="lblTag">Tag ID</span><input type="text" id="rep-tag" value="PT-1042" /></label>
+                  <label><span data-i18n="lblUnit">الموقع / الوحدة</span><input type="text" id="rep-unit" value="Unité V-101" /></label>
+                </div>
+                <div class="field-row">
+                  <label><span>OT / Avis (SAP PM)</span><input type="text" id="rep-ot" placeholder="OT-40012345" /></label>
+                  <label><span>PTW</span><input type="text" id="rep-ptw" placeholder="PTW-2026-081" /></label>
+                </div>
+                <label><span data-i18n="lblSymptom">الأعراض / الهدف</span><textarea id="rep-symptom" rows="2" placeholder="Lecture figée à 4.0 mA / قراءة ثابتة عند 4.0 mA"></textarea></label>
+                <label><span data-i18n="lblActions">الفحوصات والأعمال المنفذة</span><textarea id="rep-actions" rows="3" placeholder="Vérification 24 VDC, purge ligne d'impulsion, étalonnage 5 points"></textarea></label>
+                <label><span data-i18n="lblRootCause">السبب الجذري / التوصيات</span><textarea id="rep-cause" rows="2" placeholder="خط نبض مسدود جزئياً — برمجة تنظيف دوري"></textarea></label>
+                <label>
+                  <span data-i18n="lblFinalState">الحالة النهائية</span>
+                  <select id="rep-state">
+                    <option value="in_service" data-i18n="stInService">أُعيد للخدمة (Remis en service)</option>
+                    <option value="monitoring" data-i18n="stMonitoring">تحت المراقبة (Sous surveillance)</option>
+                    <option value="oos" data-i18n="stOos">خارج الخدمة (Hors service)</option>
+                  </select>
+                </label>
+              </form>
+            </div>
+
+            <div class="panel print-sheet">
+              <div class="sheet-header">
+                <h2 data-i18n="repPreviewTitle">معاينة التقرير الجاهز</h2>
+                <div class="btn-group no-print">
+                  <button class="btn btn-secondary" id="btn-rep-copy" data-i18n="btnCopy">نسخ</button>
+                  <button class="btn btn-secondary" id="btn-rep-download" data-i18n="btnDownloadMd">تحميل .md</button>
+                  <button class="btn btn-primary" id="btn-rep-print" data-i18n="btnPrint">طباعة / PDF</button>
+                </div>
+              </div>
+              <pre class="report-preview" id="report-preview"></pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 5: 3D EQUIPMENT VISUALIZATION -->
+        <section class="view" id="view-viewer3d">
+          <div class="viewer-layout">
+            <div class="panel viewer-stage-panel">
+              <div class="viewer-toolbar">
+                <div class="asset-switcher" id="asset-switcher">
+                  <button class="filter-tab active" data-asset="fcv" data-i18n="assetFcv">صمام تحكم FCV-201</button>
+                  <button class="filter-tab" data-asset="pt" data-i18n="assetPt">مرسل ضغط PT-1042</button>
+                  <button class="filter-tab" data-asset="skid" data-i18n="assetSkid">وحدة فصل V-101</button>
+                </div>
+                <div class="camera-presets">
+                  <button class="mini-btn" data-cam="iso">ISO</button>
+                  <button class="mini-btn" data-cam="front" data-i18n="camFront">أمامي</button>
+                  <button class="mini-btn" data-cam="side" data-i18n="camSide">جانبي</button>
+                  <button class="mini-btn" data-cam="top" data-i18n="camTop">علوي</button>
+                </div>
+              </div>
+              <div class="canvas-container">
+                <canvas id="canvas3d" width="900" height="520"></canvas>
+                <div class="viewer-hint" data-i18n="viewerHint">اسحب للتدوير · عجلة الفأرة للتكبير · انقر على النقاط لعرض البيانات</div>
+                <div class="viewer-disclaimer" data-i18n="viewerDisclaimer">نموذج توضيحي تعليمي (غير مخصّص كـ As-Built CAD)</div>
+              </div>
+              <div class="viewer-controls">
+                <label class="slider-control">
+                  <span data-i18n="lblExplode">تفكيك الأجزاء (Exploded View)</span>
+                  <input type="range" id="explode-slider" min="0" max="100" value="0" />
+                  <span class="mono" id="explode-val">0%</span>
+                </label>
+                <label class="check-item">
+                  <input type="checkbox" id="xray-toggle" />
+                  <span data-i18n="lblXray">وضع شفاف (X-Ray)</span>
+                </label>
+                <label class="check-item">
+                  <input type="checkbox" id="autorotate-toggle" checked />
+                  <span data-i18n="lblAutoRotate">دوران تلقائي</span>
+                </label>
+              </div>
+            </div>
+
+            <aside class="panel viewer-inspector">
+              <h2 data-i18n="inspectorTitle">بطاقة العنصر المحدد</h2>
+              <div id="hotspot-list" class="hotspot-pills"></div>
+              <div id="inspector-card" class="inspector-details"></div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- VIEW 6: AI ASSISTANT SHELL -->
+        <section class="view" id="view-assistant">
+          <div class="panel chat-panel">
+            <div class="chat-header">
+              <div>
+                <h2 data-i18n="chatTitle">المساعد الصناعي — INST SOLUTION</h2>
+                <p class="muted" data-i18n="chatSub">يوجه سؤالك تلقائياً إلى المهارة المناسبة من السكيلزات الـ 11 (جاهز للربط مع LLM API عبر متغيرات البيئة)</p>
+              </div>
+              <span class="badge badge-info" id="chat-mode-badge" data-i18n="llmLocal">موجّه محلي</span>
+            </div>
+
+            <div class="chat-prompts">
+              <button class="prompt-chip" data-prompt="كيف أقوم بمعايرة مرسل ضغط PT-1042 وما هي قيم 5 نقاط؟" data-i18n="chipCal">معايرة مرسل ضغط PT-1042</button>
+              <button class="prompt-chip" data-prompt="إشارة 4-20 mA تعطي 0 mA كيف أشخص العطل؟" data-i18n="chipFault">تشخيص عطل 0 mA</button>
+              <button class="prompt-chip" data-prompt="أريد صياغة إشعار SAP PM IW21 لعطل صمام تحكم" data-i18n="chipSap">صياغة إشعار SAP IW21</button>
+              <button class="prompt-chip" data-prompt="تحليل رموز P&ID ISA-5.1 وحلقة تحكم مستوى" data-i18n="chipPid">تحليل مخطط P&ID</button>
+              <button class="prompt-chip" data-prompt="تجهيز نموذج 3D في LinkWorks وربط التاغات" data-i18n="chip3d">ربط LinkWorks 3D</button>
+            </div>
+
+            <div class="chat-log" id="chat-log"></div>
+
+            <form class="chat-form" id="chat-form">
+              <input type="text" id="chat-input" data-i18n-placeholder="chatPlaceholder" placeholder="اكتب سؤالك بالعربية أو الفرنسية..." required />
+              <button type="submit" class="btn btn-primary" data-i18n="btnSend">إرسال</button>
+            </form>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Skill Detail Modal -->
+  <div class="modal-backdrop" id="skill-modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-header">
+        <div>
+          <span class="badge" id="modal-category"></span>
+          <h2 id="modal-title"></h2>
+          <code class="mono muted" id="modal-id"></code>
+        </div>
+        <button class="icon-btn" id="modal-close" aria-label="Close">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="modal-body markdown-view" id="modal-body"></div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="modal-open-tool" hidden></button>
+        <button class="btn btn-primary" id="modal-ask-assistant" data-i18n="btnUseInChat">اسأل المساعد بهذه المهارة</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="/static/js/i18n.js"></script>
+  <script src="/static/js/viewer3d.js"></script>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

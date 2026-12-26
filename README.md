@@ -22,3 +22,21 @@ Industrial AI Assistant for Instrumentation & Automation
 | 9 | Industrial Calculations | [industrial-calculations](.agents/skills/industrial-calculations/SKILL.md) | [inst_calc.py](.agents/skills/industrial-calculations/scripts/inst_calc.py) |
 | 10 | 3D Equipment Visualization | [3d-equipment-visualization](.agents/skills/3d-equipment-visualization/SKILL.md) | — |
 | 11 | LinkWorks – 3D Modeling & Visualization | [linkworks-3d-modeling](.agents/skills/linkworks-3d-modeling/SKILL.md) | — |
+
+## Rust Web UI (`Axum`) / واجهة الويب بلغة Rust
+
+```bash
+# Run unit tests
+cargo test
+
+# Start the web server (default port 3000)
+cargo run
+```
+
+Open `http://localhost:3000` to access:
+- **Skills Dashboard (AR/FR · RTL/LTR)** loaded live from `.agents/skills/*/SKILL.md`
+- **Industrial Calculations** powered by Rust (`/api/calc/*`: 4–20 mA, DP flow, hydrostatic level, Pt100, loop resistance, calibration error, MTBF/MTTR)
+- **Calibration Sheet** (5-point As-Found / As-Left, print-ready)
+- **Technical Report Generator** (Arabic, French, or bilingual, copy / download `.md` / print)
+- **3D Equipment Viewer** (interactive control valve `FCV-201`, transmitter `PT-1042`, separator skid `V-101` with exploded view & X-ray)
+- **Industrial Assistant** (`/api/chat` local skill router, ready for `LLM_API_URL`, `LLM_API_KEY`, `LLM_MODEL`)
