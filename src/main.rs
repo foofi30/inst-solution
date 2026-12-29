@@ -15,6 +15,7 @@ use std::{net::SocketAddr, path::PathBuf, sync::Arc};
 struct AppState {
     skills: Vec<skills::SkillMeta>,
     root_dir: PathBuf,
+    http_client: reqwest::Client,
 }
 
 #[derive(Serialize)]
@@ -23,6 +24,7 @@ struct HealthResponse {
     version: &'static str,
     skills_count: usize,
     llm_configured: bool,
+    llm_model: Option<String>,
 }
 
 async fn api_health(State(state): State<Arc<AppState>>) -> Json<HealthResponse> {
@@ -31,6 +33,7 @@ async fn api_health(State(state): State<Arc<AppState>>) -> Json<HealthResponse> 
         version: "V1",
         skills_count: state.skills.len(),
         llm_configured: assistant::llm_configured(),
+        llm_model: assistant::llm_model(),
     })
 }
 
@@ -94,8 +97,22 @@ async fn api_calc_reliability(Json(req): Json<calculations::ReliabilityRequest>)
 async fn api_chat(
     State(state): State<Arc<AppState>>,
     Json(req): Json<assistant::ChatRequest>,
-) -> Json<assistant::ChatResponse> {
-    Json(assistant::handle_local_chat(&req, &state.skills))
+) -> Response {
+    if req.message.trim().is_empty() {
+        return (
+            StatusCode::BAD_REQUEST,
+            Json(serde_json::json!({ "error": "Message cannot be empty" })),
+        )
+            .into_response();
+    }
+    let resp = assistant::handle_chat(
+        &state.http_client,
+        &state.root_dir,
+        &req,
+        &state.skills,
+    )
+    .await;
+    Json(resp).into_response()
 }
 
 async fn serve_static_file(state: &AppState, rel_path: &str) -> Response {
@@ -141,9 +158,17 @@ async fn main() {
         root_dir.join(".agents/skills").display()
     );
 
+    let http_client = assistant::build_http_client();
+    if let Some(model) = assistant::llm_model() {
+        println!("LLM API configured (model: {model})");
+    } else {
+        println!("LLM API not configured (running in local router mode)");
+    }
+
     let state = Arc::new(AppState {
         skills: loaded_skills,
         root_dir,
+        http_client,
     });
 
     let app = Router::new()

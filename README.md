@@ -39,4 +39,18 @@ Open `http://localhost:3000` to access:
 - **Calibration Sheet** (5-point As-Found / As-Left, print-ready)
 - **Technical Report Generator** (Arabic, French, or bilingual, copy / download `.md` / print)
 - **3D Equipment Viewer** (interactive control valve `FCV-201`, transmitter `PT-1042`, separator skid `V-101` with exploded view & X-ray)
-- **Industrial Assistant** (`/api/chat` local skill router, ready for `LLM_API_URL`, `LLM_API_KEY`, `LLM_MODEL`)
+- **Industrial Assistant** (`/api/chat` wired to any OpenAI-compatible LLM API via `LLM_API_URL`, `LLM_API_KEY`, `LLM_MODEL`, with automatic skill injection and local router fallback)
+
+### Connecting an LLM API / ربط واجهة الذكاء الاصطناعي
+
+Set these environment variables before running `cargo run`:
+
+```bash
+export LLM_API_URL="https://api.openai.com/v1" # or full .../chat/completions URL (Gemini OpenAI, Groq, OpenRouter, DeepSeek, Ollama)
+export LLM_API_KEY="YOUR_API_KEY"              # optional for localhost Ollama
+export LLM_MODEL="gpt-4o-mini"
+cargo run
+```
+
+When configured, `/api/chat` injects the matched skill's `SKILL.md` (and Markdown reference templates such as `report-template.md`) into the system prompt and supports multi-turn conversation history. If unset or unreachable, it falls back automatically to the local keyword router.
+

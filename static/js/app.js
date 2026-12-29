@@ -100,7 +100,9 @@
     if (window.Viewer3D && window.Viewer3D.canvas) {
       window.Viewer3D.setLang(state.lang);
     }
-    const llmText = state.llmConfigured ? t("llmConnected") : t("llmLocal");
+    const llmText = state.llmConfigured
+      ? `${t("llmConnected")}${state.llmModel ? ` (${state.llmModel})` : ""}`
+      : t("llmLocal");
     document.getElementById("kpi-llm-state").textContent = llmText;
     document.getElementById("chat-mode-badge").textContent = llmText;
   }
@@ -669,9 +671,36 @@ ${cause}
   }
 
   async function sendChat(msg, skillId = null) {
+    if (!state.chatHistory) state.chatHistory = [];
+    const formBtn = document.querySelector("#chat-form button[type='submit']");
+    const log = document.getElementById("chat-log");
     appendChatMsg("user", msg);
+
+    const loadingEl = document.createElement("div");
+    loadingEl.className = "msg msg-bot muted";
+    loadingEl.textContent = state.lang === "ar" ? "جاري المعالجة..." : "Traitement en cours...";
+    log.appendChild(loadingEl);
+    log.scrollTop = log.scrollHeight;
+    if (formBtn) formBtn.disabled = true;
+
     try {
-      const r = await postJson("/api/chat", { message: msg, lang: state.lang, skill_id: skillId });
+      const historyPayload = state.chatHistory.slice(-10);
+      const r = await postJson("/api/chat", {
+        message: msg,
+        lang: state.lang,
+        skill_id: skillId,
+        history: historyPayload
+      });
+      loadingEl.remove();
+
+      state.chatHistory.push({ role: "user", content: msg });
+      if (r.mode === "llm") {
+        state.chatHistory.push({ role: "assistant", content: r.reply });
+      }
+      if (state.chatHistory.length > 20) {
+        state.chatHistory = state.chatHistory.slice(-20);
+      }
+
       let extra = "";
       if (r.matched_skill_id) {
         const label = state.lang === "ar" ? "فتح الدليل" : "Ouvrir le guide";
@@ -681,11 +710,14 @@ ${cause}
         extra += `<div class="msg-safety">${escapeHtml(r.safety_note)}</div>`;
       }
       appendChatMsg("bot", r.reply, extra);
-      const last = document.getElementById("chat-log").lastElementChild;
+      const last = log.lastElementChild;
       const btn = last.querySelector("[data-open-skill]");
       if (btn) btn.addEventListener("click", () => openSkillModal(btn.dataset.openSkill));
     } catch (e) {
+      loadingEl.remove();
       appendChatMsg("bot", `Error: ${e.message}`);
+    } finally {
+      if (formBtn) formBtn.disabled = false;
     }
   }
 
@@ -760,6 +792,7 @@ ${cause}
       ]);
       state.skills = skills;
       state.llmConfigured = health.llm_configured;
+      state.llmModel = health.llm_model || null;
       document.getElementById("kpi-skills-count").textContent = String(skills.length);
       document.getElementById("server-status-text").textContent = `Rust · ${health.version} · ${skills.length} skills`;
     } catch (e) {
