@@ -43,14 +43,27 @@ Open `http://localhost:3000` to access:
 
 ### Connecting an LLM API / ربط واجهة الذكاء الاصطناعي
 
-Set these environment variables before running `cargo run`:
+> **Security / أمان:** Never paste your API key inside `README.md` or commit it to GitHub. Set it only as an environment variable locally or in your cloud host's secret settings.
+
+Example with **Gemini** (OpenAI-compatible endpoint):
 
 ```bash
-export LLM_API_URL="https://api.openai.com/v1" # or full .../chat/completions URL (Gemini OpenAI, Groq, OpenRouter, DeepSeek, Ollama)
-export LLM_API_KEY="YOUR_API_KEY"              # optional for localhost Ollama
-export LLM_MODEL="gpt-4o-mini"
+export LLM_API_URL="https://generativelanguage.googleapis.com/v1beta/openai"
+export LLM_API_KEY="YOUR_GEMINI_API_KEY"
+export LLM_MODEL="gemini-2.5-flash"
 cargo run
 ```
 
-When configured, `/api/chat` injects the matched skill's `SKILL.md` (and Markdown reference templates such as `report-template.md`) into the system prompt and supports multi-turn conversation history. If unset or unreachable, it falls back automatically to the local keyword router.
+Other OpenAI-compatible providers (OpenAI, Groq, OpenRouter, DeepSeek, or local Ollama where `LLM_API_KEY` is optional) work the same way. When configured, `/api/chat` injects the matched skill's `SKILL.md` (and Markdown reference templates such as `report-template.md`) into the system prompt and supports multi-turn conversation history. If unset or unreachable, it falls back automatically to the local keyword router.
+
+## Cloud Hosting (Phone & Web) / الاستضافة السحابية
+
+This repository includes a [`Dockerfile`](Dockerfile), [`.dockerignore`](.dockerignore), and [`render.yaml`](render.yaml) so you can host it and open it directly from your phone via HTTPS:
+
+- **Render (Free tier Blueprint):**
+  1. Go to [Render Blueprint Deploy](https://render.com/deploy?repo=https://github.com/foofi30/inst-solution) and connect GitHub.
+  2. When prompted for `LLM_API_KEY`, enter your Gemini API key securely (it is **never** stored in GitHub).
+  3. Wait for the Docker build to finish, then open your generated `https://*.onrender.com` link from your phone or PC.
+- **Railway / Fly.io / Docker:**
+  Deploy directly from this repository (auto-detects `Dockerfile`) and set `LLM_API_URL`, `LLM_MODEL`, and `LLM_API_KEY` in the platform's environment variables.
 
