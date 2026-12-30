@@ -52,7 +52,7 @@ Example with **Gemini** (OpenAI-compatible endpoint):
 ```bash
 export LLM_API_URL="https://generativelanguage.googleapis.com/v1beta/openai"
 export LLM_API_KEY="YOUR_GEMINI_API_KEY"
-export LLM_MODEL="gemini-2.5-flash"
+export LLM_MODEL="gemini-3.5-flash-lite"
 cargo run
 ```
 

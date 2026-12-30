@@ -220,13 +220,31 @@ pub fn build_system_prompt(
     prompt
 }
 
-pub fn extract_llm_reply(body: &serde_json::Value) -> Result<String, String> {
-    if let Some(err_msg) = body
+fn extract_api_error(body: &serde_json::Value) -> Option<String> {
+    if let Some(msg) = body
         .get("error")
         .and_then(|e| e.get("message"))
         .and_then(|m| m.as_str())
     {
-        return Err(err_msg.to_string());
+        return Some(msg.to_string());
+    }
+    if let Some(arr) = body.as_array() {
+        for item in arr {
+            if let Some(msg) = item
+                .get("error")
+                .and_then(|e| e.get("message"))
+                .and_then(|m| m.as_str())
+            {
+                return Some(msg.to_string());
+            }
+        }
+    }
+    None
+}
+
+pub fn extract_llm_reply(body: &serde_json::Value) -> Result<String, String> {
+    if let Some(err_msg) = extract_api_error(body) {
+        return Err(err_msg);
     }
 
     let content = body
@@ -332,15 +350,11 @@ pub async fn call_llm_api(
     })?;
 
     if !status.is_success() {
-        let msg = parsed
-            .get("error")
-            .and_then(|e| e.get("message"))
-            .and_then(|m| m.as_str())
-            .unwrap_or("API error");
+        let msg = extract_api_error(&parsed).unwrap_or_else(|| "API error".to_string());
         let sanitized = if !config.api_key.is_empty() {
             msg.replace(&config.api_key, "[REDACTED]")
         } else {
-            msg.to_string()
+            msg
         };
         return Err(format!("HTTP {}: {}", status.as_u16(), sanitized));
     }
@@ -598,6 +612,9 @@ mod tests {
 
         let err = serde_json::json!({ "error": { "message": "Invalid API key" } });
         assert!(extract_llm_reply(&err).unwrap_err().contains("Invalid API key"));
+
+        let err_arr = serde_json::json!([{ "error": { "code": 404, "message": "Model not found" } }]);
+        assert!(extract_llm_reply(&err_arr).unwrap_err().contains("Model not found"));
 
         let empty = serde_json::json!({ "choices": [{ "message": { "content": "   " } }] });
         assert!(extract_llm_reply(&empty).is_err());
