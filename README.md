@@ -1,6 +1,8 @@
 # inst-solution
 Industrial AI Assistant for Instrumentation & Automation
 
+- **Live App / الرابط المباشر:** https://inst-solution.onrender.com
+
 ## Specifications — Version V1 / المواصفات العامة
 
 - **Languages / اللغات**: العربية (Arabic) & Français (French)
