@@ -324,6 +324,7 @@ pub async fn call_llm_api(
     let mut http_req = client
         .post(&config.api_url)
         .header("Content-Type", "application/json")
+        .timeout(Duration::from_secs(25))
         .json(&payload);
 
     if !config.api_key.is_empty() {
@@ -472,6 +473,34 @@ pub fn handle_local_chat(req: &ChatRequest, skills: &[SkillMeta]) -> ChatRespons
     }
 }
 
+fn is_retryable_llm_error(err: &str) -> bool {
+    let lower = err.to_lowercase();
+    err.starts_with("HTTP 503")
+        || err.starts_with("HTTP 429")
+        || err.starts_with("HTTP 502")
+        || err.starts_with("HTTP 504")
+        || err.starts_with("HTTP 500")
+        || err.starts_with("HTTP 404")
+        || lower.contains("timed out")
+        || lower.contains("timeout")
+}
+
+fn fallback_model_for(config: &LlmConfig) -> Option<String> {
+    if let Ok(explicit) = env::var("LLM_FALLBACK_MODEL") {
+        let trimmed = explicit.trim();
+        if !trimmed.is_empty() && trimmed != config.model {
+            return Some(trimmed.to_string());
+        }
+    }
+    if config.api_url.contains("generativelanguage.googleapis.com") {
+        if config.model != "gemini-3.5-flash-lite" {
+            return Some("gemini-3.5-flash-lite".to_string());
+        }
+        return Some("gemini-3.6-flash".to_string());
+    }
+    None
+}
+
 pub async fn handle_chat(
     client: &reqwest::Client,
     root_dir: &Path,
@@ -486,7 +515,33 @@ pub async fn handle_chat(
     let matched = select_skill(req, skills);
     let helper_content = matched.and_then(|s| load_markdown_helper(root_dir, s));
 
-    match call_llm_api(client, &config, req, matched, helper_content.as_deref(), skills).await {
+    let mut result = call_llm_api(client, &config, req, matched, helper_content.as_deref(), skills).await;
+    if let Err(ref primary_err) = result {
+        if is_retryable_llm_error(primary_err) {
+            if let Some(fb_model) = fallback_model_for(&config) {
+                eprintln!(
+                    "Primary LLM model '{}' failed ({primary_err}); retrying with fallback '{}'",
+                    config.model, fb_model
+                );
+                let fb_config = LlmConfig {
+                    api_url: config.api_url.clone(),
+                    api_key: config.api_key.clone(),
+                    model: fb_model,
+                };
+                result = call_llm_api(
+                    client,
+                    &fb_config,
+                    req,
+                    matched,
+                    helper_content.as_deref(),
+                    skills,
+                )
+                .await;
+            }
+        }
+    }
+
+    match result {
         Ok(reply) => {
             let (matched_skill_id, matched_skill_title, quick_actions) = match matched {
                 Some(skill) => (
@@ -632,6 +687,34 @@ mod tests {
         let res = handle_local_chat(&req, &skills);
         assert_eq!(res.mode, "local_router");
         assert_eq!(res.matched_skill_id.as_deref(), Some("calibration-procedures"));
+    }
+
+    #[test]
+    fn test_retryable_and_fallback_model() {
+        assert!(is_retryable_llm_error("HTTP 503: high demand"));
+        assert!(is_retryable_llm_error("HTTP 429: quota exceeded"));
+        assert!(is_retryable_llm_error("HTTP 404: model not found"));
+        assert!(is_retryable_llm_error("Request failed: operation timed out"));
+        assert!(!is_retryable_llm_error("HTTP 401: invalid API key"));
+
+        let gemini_38 = LlmConfig {
+            api_url: normalize_chat_url("https://generativelanguage.googleapis.com/v1beta/openai"),
+            api_key: "k".into(),
+            model: "gemini-3.8-flash".into(),
+        };
+        assert_eq!(
+            fallback_model_for(&gemini_38).as_deref(),
+            Some("gemini-3.5-flash-lite")
+        );
+
+        let gemini_lite = LlmConfig {
+            model: "gemini-3.5-flash-lite".into(),
+            ..gemini_38
+        };
+        assert_eq!(
+            fallback_model_for(&gemini_lite).as_deref(),
+            Some("gemini-3.6-flash")
+        );
     }
 
     #[tokio::test]

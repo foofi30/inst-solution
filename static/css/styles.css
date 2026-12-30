@@ -68,6 +68,7 @@ html, body {
   margin: 0;
   padding: 0;
   height: 100%;
+  overflow-x: clip;
   background: var(--bg);
   color: var(--text);
   font-size: 15px;
@@ -1041,6 +1042,7 @@ html[dir="ltr"] body {
 
 .chat-header {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: flex-start;
   gap: 12px;
@@ -1085,16 +1087,19 @@ html[dir="ltr"] body {
   gap: 12px;
   max-height: 390px;
   overflow-y: auto;
+  overflow-x: hidden;
   margin-bottom: 14px;
 }
 
 .msg {
-  max-width: 82%;
+  max-width: 88%;
   padding: 11px 14px;
   border-radius: 10px;
   font-size: 0.9rem;
   line-height: 1.6;
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .msg-user {
@@ -1136,6 +1141,7 @@ html[dir="ltr"] body {
 
 .chat-form input {
   flex: 1;
+  min-width: 0;
   padding: 11px 14px;
   border: 1px solid var(--border-strong);
   border-radius: 8px;
@@ -1251,12 +1257,16 @@ html[dir="ltr"] body {
 @media (max-width: 820px) {
   .sidebar {
     position: fixed;
-    inset-inline-start: -270px;
-    transition: inset-inline-start 0.2s ease;
+    inset-inline-start: -280px;
+    visibility: hidden;
+    pointer-events: none;
+    transition: inset-inline-start 0.2s ease, visibility 0.2s ease;
     box-shadow: var(--shadow-lg);
   }
   .sidebar.open {
     inset-inline-start: 0;
+    visibility: visible;
+    pointer-events: auto;
   }
   .mobile-only { display: grid; }
   .topbar { padding: 14px 16px; }
