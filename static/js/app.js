@@ -749,6 +749,72 @@ function setupChat() {
 }
 
 
+let voiceRecognition = null;
+let voiceTranscript = "";
+
+function startVoiceRecognition() {
+    const SpeechRecognition =
+        window.SpeechRecognition ||
+        window.webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+        alert("Voice recognition is not supported by this browser.");
+        return;
+    }
+
+    if (voiceRecognition) {
+        voiceRecognition.stop();
+        return;
+    }
+
+    voiceTranscript = "";
+
+    const recognition = new SpeechRecognition();
+    voiceRecognition = recognition;
+
+    recognition.lang =
+        document.documentElement.lang.startsWith("ar")
+        ? "ar-DZ"
+        : "fr-FR";
+
+    recognition.continuous = false;
+    recognition.interimResults = true;
+
+    const micBtn = document.getElementById("mic-btn");
+    const inp = document.getElementById("chat-input");
+
+    micBtn.classList.add("recording");
+
+    recognition.onresult = (event) => {
+        voiceTranscript = "";
+
+        for (let i = 0; i < event.results.length; i++) {
+            voiceTranscript += event.results[i][0].transcript;
+        }
+
+        inp.value = voiceTranscript;
+    };
+
+    recognition.onend = () => {
+        micBtn.classList.remove("recording");
+        voiceRecognition = null;
+
+        const msg = voiceTranscript.trim();
+
+        if (msg) {
+            inp.value = "";
+            sendChat(msg, state.chatSkillId);
+            state.chatSkillId = null;
+        }
+    };
+
+    recognition.onerror = (event) => {
+        console.error("Voice recognition error:", event.error);
+    };
+
+    recognition.start();
+}
+
   async function init() {
     // Nav & controls
     document.querySelectorAll(".nav-item").forEach((b) => {
