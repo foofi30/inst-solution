@@ -721,21 +721,33 @@ ${cause}
     }
   }
 
-  function setupChat() {
+  
+function setupChat() {
     appendChatMsg("bot", t("welcomeChat"));
+
+    const inp = document.getElementById("chat-input");
+    const micBtn = document.getElementById("mic-btn");
+
     document.getElementById("chat-form").addEventListener("submit", (e) => {
       e.preventDefault();
-      const inp = document.getElementById("chat-input");
       const msg = inp.value.trim();
       if (!msg) return;
+
       inp.value = "";
       sendChat(msg, state.chatSkillId);
       state.chatSkillId = null;
     });
+
     document.querySelectorAll(".prompt-chip").forEach((c) => {
       c.addEventListener("click", () => sendChat(c.dataset.prompt));
     });
-  }
+
+    // Voice Assistant
+    if (micBtn) {
+      micBtn.addEventListener("click", startVoiceRecognition);
+    }
+}
+
 
   async function init() {
     // Nav & controls
